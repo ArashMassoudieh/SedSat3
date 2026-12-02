@@ -10,14 +10,14 @@
             "licenses": [
                 {
                     "name": "GPL-3.0-only",
-                    "URL": "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3/-/raw/main/LICENSE.md"
+                    "URL": "https://code.usgs.gov/cpwsc/sedsatv3/-/raw/main/LICENSE.md"
                 }
             ]
         },
-        "homepageURL": "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3",
-        "downloadURL": "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3/-/archive/main/SedimentSourceAssessmentTool3-main.zip",
-        "disclaimerURL": "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3/-/raw/main/DISCLAIMER.md",
-        "repositoryURL": "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3.git",
+        "homepageURL": "https://code.usgs.gov/cpwsc/sedsatv3",
+        "downloadURL": "https://code.usgs.gov/cpwsc/sedsatv3/-/archive/main/sedsatv3-main.zip",
+        "disclaimerURL": "https://code.usgs.gov/cpwsc/sedsatv3/-/raw/main/DISCLAIMER.md",
+        "repositoryURL": "https://code.usgs.gov/cpwsc/sedsatv3.git",
         "vcs": "git",
         "laborHours": 2000,
         "doi": "10.5066/P1JF4HJE",
@@ -40,7 +40,7 @@
             "email": "cphipps@usgs.gov"
         },
         "date": {
-            "metadataLastUpdated": "2026-11-03"
+            "metadataLastUpdated": "2026-12-02"
         }
     }
 ]

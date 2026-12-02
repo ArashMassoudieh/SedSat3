@@ -34,7 +34,12 @@ The USGS GitLab repository below is the authoritative copy.
 
 ### GitLab
 
-`https://code.usgs.gov/cphipps/SedimentSourceAssessmentTool3` — the repository
+Since December 2026 the authoritative repository is
+`https://code.usgs.gov/cpwsc/sedsatv3`, in the Central Plains Water Science
+Center group, where the account is a Maintainer. Push there with
+`git push usgs main`.
+
+Before that: `https://code.usgs.gov/cphipps/SedimentSourceAssessmentTool3` — the repository
 under review. Its `main` is a protected branch and the account has Developer
 access, so **nothing can be pushed to it directly**; changes go through a merge
 request. Git over SSH does not work (the host is behind Cloudflare and port 22
@@ -70,7 +75,7 @@ git remote set-url origin <development mirror URL>
 For a fresh clone:
 
 ```
-git clone --recurse-submodules https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3.git
+git clone --recurse-submodules https://code.usgs.gov/cpwsc/sedsatv3.git
 ```
 
 Authentication is a token, not a password — GitHub stopped accepting passwords

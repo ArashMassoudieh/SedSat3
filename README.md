@@ -5,7 +5,7 @@ and apportionment using chemical and isotopic tracers. It provides a graphical
 user interface and a command line program with tools for preprocessing, tracer
 selection, source apportionment and diagnostics.
 
-Repository: https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3
+Repository: https://code.usgs.gov/cpwsc/sedsatv3
 
 ---
 
@@ -80,7 +80,7 @@ SedSAT3 builds on Windows, macOS and Linux.
 ### Get the source
 
 ```bash
-git clone --recurse-submodules https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3.git SedSAT3
+git clone --recurse-submodules https://code.usgs.gov/cpwsc/sedsatv3.git SedSAT3
 cd SedSAT3
 ```
 

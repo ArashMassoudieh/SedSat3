@@ -6,7 +6,7 @@ version: "1.1.8"
 doi: "10.5066/P1JF4HJE"
 publisher:
   name: "U.S. Geological Survey"
-repository-code: "https://code.usgs.gov/cpwsc/SedimentSourceAssessmentTool3"
+repository-code: "https://code.usgs.gov/cpwsc/sedsatv3"
 license: "GPL-3.0-only"
 authors:
   - family-names: "Massoudieh"
