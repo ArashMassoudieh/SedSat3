@@ -186,7 +186,7 @@ does not imply endorsement by the U.S. Government.
 ## Citation
 
 Massoudieh, A., Gellis, A.C., and Peterman-Phipps, C., 2026,
-SedSAT3—Sediment Source Assessment Tool, version 3 (version 1.1.8): U.S.
+SedSAT3—Sediment Source Assessment Tool, version 3 (version 1.1.9): U.S.
 Geological Survey software release, https://doi.org/10.5066/P1JF4HJE.
 
 Machine-readable citation metadata is in [CITATION.cff](CITATION.cff).

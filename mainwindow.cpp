@@ -54,8 +54,8 @@
 #endif
 
 
-#define version "1.1.8"
-#define date_compiled "10/28/2026"
+#define version "1.1.9"
+#define date_compiled "12/22/2026"
 
 using namespace QXlsx;
 
