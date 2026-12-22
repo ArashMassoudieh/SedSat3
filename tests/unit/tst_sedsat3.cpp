@@ -164,6 +164,7 @@ private slots:
     void levenbergMarquardt_contributionsSumToOne();
     void levenbergMarquardt_singleSampleSource();
     void errorAnalysis_sameSeedSameResult();
+    void negativeContribution_warned();
     void distribution_uniformCurveIsFinite();
     void interface_copiesKeepNotes();
 
@@ -873,6 +874,53 @@ void SedSAT3Tests::errorAnalysis_sameSeedSameResult()
     QVERIFY(ok1 && ok2);
     QVERIFY(name1.contains("random seed 99"));
     QCOMPARE(json1, json2);
+}
+
+void SedSAT3Tests::negativeContribution_warned()
+{
+    // Without the softmax transformation a fit can drive a source below zero.
+    // Every tool that solves with Levenberg-Marquardt says so on screen; with
+    // the transformation on there is nothing to report.
+    // M1 lies outside the two sources, beyond Agriculture, and F1 beyond the
+    // rest of Forest, so both are fitted best by a negative contribution.
+    GroupData groups = PositiveGroups();
+    groups["Mixture"]["M1"] = {{"Al", 12.0}, {"Fe", 5.8}};
+    groups["Forest"]["F1"] = {{"Al", 3.0}, {"Fe", 1.7}};
+    const std::map<std::string, std::map<std::string, std::string>> commands = {
+        {"Levenberg-Marquardt", {{"Sample", "M1"}}},
+        {"Levenberg-Marquardt-Batch", {}},
+        {"Error_Analysis", {{"Sample", "M1"}, {"Percentage eliminated", "25"},
+                            {"Number of realizations", "20"}, {"Random seed", "99"}}},
+        {"Source_Verify", {{"Source Group", "Forest"}}},
+    };
+    const std::map<std::string, std::string> expected = {
+        {"Levenberg-Marquardt", "Forest: -"},
+        {"Levenberg-Marquardt-Batch", "M1 / Forest: -"},
+        {"Error_Analysis", "Forest: negative in 20 of 20 realizations, lowest -"},
+        {"Source_Verify", "F1 / Agriculture: -"},
+    };
+    for (const auto& [command, own_arguments] : commands)
+    {
+        for (const char* softmax : {"false", "true"})
+        {
+            std::map<std::string, std::string> arguments = own_arguments;
+            arguments["Softmax transformation"] = softmax;
+            arguments["Apply size and organic matter correction"] = "false";
+            SourceSinkData data;
+            BuildData(data, groups, "Mixture");
+            RecordingHost host;
+            Conductor conductor(&host);
+            conductor.SetData(&data);
+            QVERIFY2(conductor.Execute(command, arguments), command.c_str());
+            if (std::string(softmax) == "true")
+            {
+                QVERIFY2(!host.Warned("negative contribution"), command.c_str());
+                continue;
+            }
+            QVERIFY2(host.Warned("negative contribution"), command.c_str());
+            QVERIFY2(host.Warned(expected.at(command)), host.warnings.back().c_str());
+        }
+    }
 }
 
 void SedSAT3Tests::distribution_uniformCurveIsFinite()
