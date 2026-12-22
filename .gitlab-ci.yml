@@ -17,9 +17,17 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive
   DEBIAN_FRONTEND: noninteractive
 
+# chs-shared is the tag other projects on code.usgs.gov use for the shared
+# runners; without a tag no runner took the jobs. The image is Ubuntu 24.04
+# from the USGS registry (https://code.usgs.gov/devops/images), which has the
+# DOI certificate and avoids Docker Hub's download limits.
 default:
-  image: ubuntu:24.04
+  image: code.usgs.gov:5001/devops/images/usgs/ubuntu:24.04
+  tags:
+    - chs-shared
 
+# OpenBLAS, not the reference BLAS: tests/baseline/ was made with it, and the
+# Levenberg-Marquardt results differ by up to 1e-7 between the two
 .linux-dependencies:
   before_script:
     - apt-get update -qq
@@ -28,7 +36,7 @@ default:
       build-essential cmake ninja-build git python3
       qt6-base-dev qt6-base-dev-tools qt6-base-private-dev libqt6charts6-dev
       libgl1-mesa-dev libxkbcommon-dev
-      libarmadillo-dev libgsl-dev liblapack-dev libblas-dev
+      libarmadillo-dev libgsl-dev libopenblas-dev
 
 # ---------------------------------------------------------------------------
 # Build
@@ -106,7 +114,8 @@ clang-tidy:
   extends: .linux-dependencies
   needs: ["build:linux"]
   script:
-    - apt-get install -y -qq --no-install-recommends clang-tidy
+    # libomp-dev has clang's omp.h; without it clang-tidy cannot parse the code
+    - apt-get install -y -qq --no-install-recommends clang-tidy libomp-dev
     # First-party sources only; the uninitialised-variable checks are errors
     - run-clang-tidy -p build -quiet '^(?!.*(thirdparty|_autogen|mocs_compilation)).*\.cpp$' 2>&1 | tee clang-tidy.txt
   artifacts:

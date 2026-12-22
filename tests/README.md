@@ -31,8 +31,12 @@ ctest --test-dir build -R regression                                # CMake
 ```
 
 **Tolerance:** numbers must agree to a relative 1e-9 (absolute floor 1e-12).
-That absorbs differences in the last few bits between compilers and BLAS
-libraries but catches any change in method. Timing fields and file paths are
+That absorbs differences in the last few bits between compilers but catches any
+change in method. Run the tests with OpenBLAS, which made the baselines: with
+the reference BLAS (`libblas3` on Ubuntu) the Levenberg–Marquardt contributions
+differ by up to 1e-7 and the comparison fails. OpenBLAS also differs from one
+processor type to another, so `run.sh` sets `OPENBLAS_CORETYPE=Prescott`, which
+runs on any x86-64 processor. Timing fields and file paths are
 not compared. The MCMC is stochastic and is not part of this comparison; its
 reproducibility is covered by the unit tests.
 

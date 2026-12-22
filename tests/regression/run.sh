@@ -16,6 +16,10 @@ else
 fi
 mkdir -p "$out"
 export SEDSAT3_RESOURCES="${SEDSAT3_RESOURCES:-$root/resources}"
+# OpenBLAS picks its routines by processor, and the Levenberg-Marquardt results
+# follow in the 8th digit or so. Use the ones every x86-64 processor can run,
+# which reproduce the baselines. Other BLAS libraries ignore this.
+export OPENBLAS_CORETYPE="${OPENBLAS_CORETYPE:-Prescott}"
 # The Python interpreter: "python3" on Linux and macOS; CMake passes the one it
 # found (on Windows it is "python")
 python="${PYTHON:-python3}"
