@@ -21,6 +21,66 @@ Conductor::Conductor(AnalysisHost* host)
 {
 }
 
+namespace {
+
+// Below round-off, not below zero (see SourceSinkData::NegativeContributionCheck)
+constexpr double negative_contribution_round_off = -1e-9;
+
+// "sample / source: value" for every negative contribution in a result set with
+// one labeled entry per sample
+vector<string> NegativeContributions(const CMBTimeSeriesSet& contributions)
+{
+    vector<string> offenders;
+    for (unsigned int source = 0; source < contributions.size(); source++)
+    {
+        for (unsigned int sample = 0; sample < contributions.at(source).size(); sample++)
+        {
+            const double contribution = contributions.at(source).getValue(sample);
+            if (contribution < negative_contribution_round_off)
+            {
+                offenders.push_back(
+                    contributions.Label(sample, source) + " / " +
+                    contributions.getSeriesName(source) + ": " +
+                    aquiutils::numbertostring(contribution));
+            }
+        }
+    }
+    return offenders;
+}
+
+// One line per source for a result set with one entry per realization: the
+// realizations are random draws, so how many went negative and how far says
+// more than a list of their numbers
+vector<string> NegativeContributionsBySource(const CMBTimeSeriesSet& contributions)
+{
+    vector<string> offenders;
+    for (unsigned int source = 0; source < contributions.size(); source++)
+    {
+        const unsigned int realizations = static_cast<unsigned int>(contributions.at(source).size());
+        unsigned int negative = 0;
+        double lowest = 0;
+        for (unsigned int i = 0; i < realizations; i++)
+        {
+            const double contribution = contributions.at(source).getValue(i);
+            if (contribution < negative_contribution_round_off)
+            {
+                negative++;
+                lowest = std::min(lowest, contribution);
+            }
+        }
+        if (negative > 0)
+        {
+            offenders.push_back(
+                contributions.getSeriesName(source) + ": negative in " +
+                std::to_string(negative) + " of " + std::to_string(realizations) +
+                " realizations, lowest " + aquiutils::numbertostring(lowest));
+        }
+    }
+    return offenders;
+}
+
+} // namespace
+
 bool Conductor::Execute(const string &command, const map<string,string>& arguments)
 {
     results.clear();
@@ -628,27 +688,7 @@ bool Conductor::ExecuteLevenbergMarquardtBatch(const std::map<std::string, std::
     // The same check the single-sample tool makes, over every target sample.
     // The contributions are read back from the result set rather than from the
     // dataset, because each sample was solved on its own corrected copy.
-    {
-        const double round_off = -1e-9;
-        vector<string> negative_contributions;
-
-        for (unsigned int source = 0; source < contributions->size(); source++)
-        {
-            for (unsigned int sample = 0; sample < contributions->at(source).size(); sample++)
-            {
-                const double contribution = contributions->at(source).getValue(sample);
-                if (contribution < round_off)
-                {
-                    negative_contributions.push_back(
-                        contributions->Label(sample, source) + " / " +
-                        contributions->getSeriesName(source) + ": " +
-                        aquiutils::numbertostring(contribution));
-                }
-            }
-        }
-
-        ReportNegativeContributions(negative_contributions);
-    }
+    ReportNegativeContributions(NegativeContributions(*contributions));
 
     results.SetName("LM-Batch");
 
@@ -2388,6 +2428,15 @@ bool Conductor::ExecuteErrorAnalysis(const std::map<std::string, std::string>& g
         seed
     );
 
+    // The same check the Levenberg-Marquardt tools make, over the realizations
+    for (const auto& [key, item] : results)
+    {
+        if (item.Name() != "Error Analysis")
+            continue;
+        if (const auto* contributions = dynamic_cast<const CMBTimeSeriesSet*>(item.Result()))
+            ReportNegativeContributions(NegativeContributionsBySource(*contributions));
+    }
+
     return outcome;
 }
 
@@ -2441,6 +2490,9 @@ bool Conductor::ExecuteSourceVerify(const std::map<std::string, std::string>& ar
             organic_size_correction
         )
     );
+
+    // The same check the Levenberg-Marquardt tools make, over the tested samples
+    ReportNegativeContributions(NegativeContributions(*contributions));
 
     ResultItem contributions_result_item;
     results.SetName("Source verification for source'" + arguments.at("Source Group") + "'");
